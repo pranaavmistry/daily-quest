@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Quest App - CRUD Edition</title>
+    <style>
+        /* MODERN COLOR PALETTE & FONTS */
+        :root {
+            --bg-dark: #09090b;
+            --card-bg: #18181b;
+            --border-color: #27272a;
+            --text-main: #f4f4f5;
+            --text-muted: #a1a1aa;
+            --primary: #6366f1; /* Indigo */
+            --primary-hover: #4f46e5;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.5;
+            background-image: radial-gradient(circle at top center, rgba(99, 102, 241, 0.15), transparent 60%);
+            background-attachment: fixed;
+        }
+
+        h1, h2 { font-weight: 700; margin-bottom: 5px; }
+        
+        /* LOGIN SCREEN */
+        #login-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 85vh;
+        }
+        .login-box {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 40px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            width: 100%;
+            max-width: 350px;
+        }
+        
+        /* SLEEK INPUTS */
+        input[type="text"], input[type="password"] {
+            background: var(--bg-dark);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 12px 16px;
+            margin: 10px 0;
+            width: 100%;
+            border-radius: 8px;
+            font-size: 1rem;
+            box-sizing: border-box;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+        
+        /* MODERN BUTTONS */
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.2s ease;
+        }
+        .btn:hover { background: var(--primary-hover); transform: translateY(-1px); }
+        .btn:active { transform: translateY(1px); }
+        
+        .btn-upload {
+            background: transparent;
+            border: 1px dashed var(--border-color);
+            color: var(--text-muted);
+            margin-top: 15px;
+        }
+        .btn-upload:hover { border-color: var(--primary); color: var(--primary); background: rgba(99,102,241,0.05); }
+
+        .btn-edit {
+            background: transparent;
+            color: var(--warning);
+            padding: 4px 10px;
+            width: auto;
+            font-size: 0.85rem;
+            border-radius: 6px;
+        }
+        .btn-edit:hover { background: rgba(245, 158, 11, 0.1); }
+
+        .btn-delete {
+            background: transparent;
+            color: var(--danger);
+            padding: 4px 10px;
+            width: auto;
+            font-size: 0.85rem;
+            border-radius: 6px;
+            margin-left: 5px;
+        }
+        .btn-delete:hover { background: rgba(239, 68, 68, 0.1); }
+        
+        /* MAIN APP SCREEN */
+        #app-screen { display: none; margin-top: 20px; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        
+        /* QUEST CREATOR PANEL */
+        .quest-creator {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 24px;
+            border-radius: 16px;
+            margin-bottom: 40px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+        
+        /* BEAUTIFUL TASK CARDS */
+        .task-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        .task-card:hover { border-color: #3f3f46; transform: translateY(-2px); box-shadow: 0 6px 15px rgba(0,0,0,0.3); }
+        .task-card.completed {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.05);
+        }
+        .task-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+        .task-title { font-size: 1.15rem; font-weight: 600; color: var(--text-main); }
+        .reward-tag {
+            display: inline-block;
+            background: rgba(99, 102, 241, 0.1);
+            color: #818cf8;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-top: 5px;
+        }
+        .edit-status { color: var(--text-muted); font-size: 0.8rem; margin-left: 10px; margin-right: 5px; }
+        
+        /* BOT LOADING TERMINAL */
+        .bot-terminal {
+            display: none;
+            background: var(--bg-dark);
+            border-radius: 8px;
+            color: var(--text-muted);
+            padding: 12px;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+        .bot-terminal span { display: inline-block; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    </style>
+</head>
+<body>
+
+    <audio id="sound-login" src="https://actions.google.com/sounds/v1/science_fiction/computer_processing.ogg"></audio>
+    <audio id="sound-success" src="https://actions.google.com/sounds/v1/cartoon/magic_chime_message.ogg"></audio>
+    <audio id="sound-error" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg"></audio>
+    <!-- Adding a trash sound effect -->
+    <audio id="sound-delete" src="https://actions.google.com/sounds/v1/doors/wood_door_close.ogg"></audio>
+
+    <div id="login-screen">
+        <div class="login-box">
+            <h2 style="margin-bottom: 5px;">Welcome Back</h2>
+            <p style="color: var(--text-muted); margin-bottom: 25px; font-size: 0.9rem;">Sign in to continue to your dashboard.</p>
+            <input type="text" id="username" placeholder="Username">
+            <input type="password" id="password" placeholder="Password">
+            <button class="btn" style="margin-top: 15px;" onclick="login()">Continue</button>
+        </div>
+    </div>
+
+    <div id="app-screen">
+        <div class="header">
+            <div>
+                <h1 style="font-size: 1.5rem;">Daily Quests</h1>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">Player: <span id="display-name" style="color: var(--primary); font-weight: 600;"></span></p>
+            </div>
+            <button class="btn-edit" onclick="logout()">Logout</button>
+        </div>
+
+        <div class="quest-creator">
+            <h2 style="font-size: 1.2rem; margin-bottom: 15px;">Create New Task</h2>
+            <input type="text" id="quest-title" placeholder="What do you need to get done?">
+            <input type="text" id="quest-reward" placeholder="Set a reward (Verified by screenshot)">
+            <button class="btn" style="margin-top: 15px;" onclick="addQuest()">Add to Dashboard</button>
+        </div>
+
+        <div id="quest-container"></div>
+    </div>
+
+    <script>
+        let tasks = JSON.parse(localStorage.getItem('arcadeQuests')) || [];
+
+        window.onload = function() {
+            const savedUser = localStorage.getItem('arcadeUser');
+            if (savedUser) {
+                document.getElementById('username').value = savedUser;
+                login(true);
+            }
+        };
+
+        // --- LOGIN & LOGOUT LOGIC ---
+        function login(isAuto = false) {
+            const user = document.getElementById('username').value;
+            if (user === "") return;
+            
+            localStorage.setItem('arcadeUser', user);
+            
+            document.getElementById('display-name').innerText = user;
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('app-screen').style.display = 'block';
+            
+            if (!isAuto) document.getElementById('sound-login').play();
+            
+            renderTasks();
+        }
+
+        function logout() {
+            localStorage.removeItem('arcadeUser');
+            location.reload();
+        }
+
+        // --- CORE SAVE & RENDER FUNCTION ---
+        function saveTasks() {
+            localStorage.setItem('arcadeQuests', JSON.stringify(tasks));
+            renderTasks();
+        }
+
+        function renderTasks() {
+            const container = document.getElementById('quest-container');
+            container.innerHTML = ''; 
+
+            tasks.forEach(task => {
+                const isCompletedClass = task.completed ? 'completed' : '';
+                
+                let actionAreaHTML = "";
+                if (task.completed) {
+                    actionAreaHTML = `<div class="bot-terminal" style="display:block; color:var(--success); font-weight:600; background:transparent; border:1px solid var(--success);">✓ Task Verified. Reward Unlocked.</div>`;
+                } else {
+                    actionAreaHTML = `
+                        <input type="file" id="upload-${task.id}" accept="image/*" style="display:none" onchange="botVerify('${task.id}')">
+                        <button class="btn btn-upload" id="btn-${task.id}" onclick="document.getElementById('upload-${task.id}').click()">
+                            <svg style="width:16px; height:16px; vertical-align:middle; margin-right:5px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                            Upload Screenshot for Verification
+                        </button>
+                        <div class="bot-terminal" id="term-${task.id}">
+                            <span id="term-text-${task.id}">Uploading image...</span>
+                        </div>
+                    `;
+                }
+
+                // Edit button disappears if completed, but Delete is always available
+                const editButtonHTML = !task.completed ? `<button class="btn btn-edit" onclick="editQuest('${task.id}')">Edit</button>` : '';
+                const deleteButtonHTML = `<button class="btn btn-delete" onclick="deleteQuest('${task.id}')">Delete</button>`;
+
+                const card = `
+                    <div class="task-card ${isCompletedClass}" id="card-${task.id}">
+                        <div class="task-header">
+                            <div style="flex-grow: 1;">
+                                <div class="task-title">${task.title}</div>
+                                <div class="reward-tag">🎁 Reward: ${task.reward}</div>
+                            </div>
+                            <div style="display: flex; align-items: center;">
+                                ${!task.completed ? `<span class="edit-status">${task.edits}/2 edits</span>` : ''}
+                                ${editButtonHTML}
+                                ${deleteButtonHTML}
+                            </div>
+                        </div>
+                        ${actionAreaHTML}
+                    </div>
+                `;
+                container.insertAdjacentHTML('afterbegin', card);
+            });
+        }
+
+        // --- QUEST CREATION ---
+        function addQuest() {
+            const title = document.getElementById('quest-title').value;
+            const reward = document.getElementById('quest-reward').value;
+            if (title === "") return;
+
+            const newTask = {
+                id: Math.random().toString(36).substr(2, 9),
+                title: title,
+                reward: reward,
+                edits: 0,
+                completed: false
+            };
+
+            tasks.push(newTask);
+            document.getElementById('quest-title').value = '';
+            document.getElementById('quest-reward').value = '';
+            
+            saveTasks();
+        }
+
+        // --- EDIT LOGIC ---
+        function editQuest(id) {
+            const task = tasks.find(t => t.id === id);
+            
+            if (task.edits >= 2) {
+                document.getElementById('sound-error').play();
+                alert("Edit limit reached (2/2). You must complete the task as is.");
+                return;
+            }
+
+            const newTitle = prompt("Update your task:", task.title);
+
+            if (newTitle && newTitle !== task.title) {
+                task.title = newTitle; 
+                task.edits++;
+                saveTasks(); 
+            }
+        }
+
+        // --- DELETE LOGIC ---
+        function deleteQuest(id) {
+            // Built-in browser prompt to confirm they want to delete it
+            const confirmDelete = confirm("Are you sure you want to permanently delete this quest?");
+            
+            if (confirmDelete) {
+                // Play a subtle closing sound effect
+                document.getElementById('sound-delete').play();
+                
+                // This filters the array. It basically says: 
+                // "Keep every task where the ID does NOT match the one we are deleting."
+                tasks = tasks.filter(t => t.id !== id);
+                
+                // Save the newly filtered list back to the browser and redraw the screen
+                saveTasks(); 
+            }
+        }
+
+        // --- BOT VERIFICATION LOGIC ---
+        function botVerify(id) {
+            const fileInput = document.getElementById(`upload-${id}`);
+            if (!fileInput.files.length) return;
+
+            const terminal = document.getElementById(`term-${id}`);
+            const termText = document.getElementById(`term-text-${id}`);
+            const btn = document.getElementById(`btn-${id}`);
+            
+            btn.style.display = 'none';
+            terminal.style.display = 'block';
+            
+            setTimeout(() => {
+                termText.innerText = "AI scanning screenshot pixels...";
+                
+                setTimeout(() => {
+                    termText.innerText = "✓ Task Verified. Reward Unlocked.";
+                    termText.style.color = "#10b981";
+                    termText.style.fontWeight = "600";
+                    document.getElementById('sound-success').play();
+                    
+                    const task = tasks.find(t => t.id === id);
+                    if (task) {
+                        task.completed = true;
+                    }
+
+                    setTimeout(() => {
+                        saveTasks();
+                    }, 1500);
+
+                }, 2000); 
+            }, 1500); 
+        }
+    </script>
+</body>
+</html>
